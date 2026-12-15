@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Customer Service — WhatsApp</title>
+<style>
+  :root{
+    --wa-green:#25D366;
+    --wa-dark:#075E54;
+    --wa-teal:#128C7E;
+    --bg:#f0f2f5;
+    --text:#111b21;
+    --muted:#667781;
+    --radius:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+
+  /* HEADER */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid #e5e7eb;
+  }
+  .nav{
+    max-width:1100px; margin:0 auto; padding:14px 20px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo{display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px;}
+  .logo .icon{
+    width:36px; height:36px; border-radius:10px; background:var(--wa-green);
+    display:grid; place-items:center;
+  }
+  .logo .icon svg{width:20px; height:20px; fill:#fff;}
+  .nav .badge-online{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:13px; font-weight:600; color:var(--wa-teal);
+    background:#e8f8ef; padding:7px 14px; border-radius:999px;
+  }
+  .dot-live{width:8px;height:8px;border-radius:50%;background:var(--wa-green);
+    box-shadow:0 0 0 0 rgba(37,211,102,.6); animation:pulse 2s infinite;}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(37,211,102,0);}100%{box-shadow:0 0 0 0 rgba(37,211,102,0);}}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(135deg,#075E54,#128C7E 55%,#25D366);
+    color:#fff; padding:72px 20px 90px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 20% 20%, rgba(255,255,255,.14), transparent 45%),
+               radial-gradient(circle at 80% 70%, rgba(255,255,255,.10), transparent 40%);
+  }
+  .hero > *{position:relative;}
+  .hero .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.16); padding:8px 18px; border-radius:999px;
+    font-size:14px; margin-bottom:22px; backdrop-filter:blur(6px);
+  }
+  .hero h1{font-size:clamp(28px,5vw,44px); line-height:1.2; font-weight:800; margin-bottom:14px;}
+  .hero p{max-width:560px; margin:0 auto 28px; opacity:.93; font-size:17px;}
+  .hero .btn-hero{
+    display:inline-flex; align-items:center; gap:10px;
+    background:#fff; color:var(--wa-dark); font-weight:700;
+    padding:14px 30px; border-radius:999px; text-decoration:none;
+    box-shadow:0 10px 30px rgba(0,0,0,.18); transition:.25s;
+  }
+  .hero .btn-hero:hover{transform:translateY(-3px); box-shadow:0 16px 38px rgba(0,0,0,.25);}
+  .hero .btn-hero svg{width:20px;height:20px;fill:var(--wa-green);}
+
+  /* SECTIONS */
+  section{padding:64px 20px;}
+  .container{max-width:1100px; margin:0 auto;}
+  .section-title{text-align:center; margin-bottom:40px;}
+  .section-title h2{font-size:clamp(22px,4vw,32px); margin-bottom:8px; font-weight:800;}
+  .section-title p{color:var(--muted); font-size:16px;}
+
+  /* AGENT CARDS */
+  .agents{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:22px;}
+  .agent-card{
+    background:#fff; border-radius:var(--radius); padding:30px 22px; text-align:center;
+    box-shadow:0 4px 20px rgba(0,0,0,.06); border:1px solid #eef0f2;
+    transition:transform .25s, box-shadow .25s;
+  }
+  .agent-card:hover{transform:translateY(-6px); box-shadow:0 16px 36px rgba(7,94,84,.15);}
+  .avatar{
+    width:78px; height:78px; border-radius:50%; margin:0 auto 16px;
+    background:linear-gradient(135deg,#128C7E,#25D366);
+    color:#fff; font-size:30px; font-weight:700;
+    display:grid; place-items:center; position:relative;
+  }
+  .status{
+    position:absolute; bottom:2px; right:2px; width:18px; height:18px;
+    border-radius:50%; border:3px solid #fff;
+  }
+  .status.online{background:var(--wa-green);}
+  .status.offline{background:#c0c6cc;}
+  .agent-card h3{font-size:19px; margin-bottom:2px;}
+  .agent-card .role{color:var(--muted); font-size:14px; margin-bottom:18px;}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    padding:13px 22px; border-radius:999px; font-weight:600; font-size:15px;
+    text-decoration:none; border:none; cursor:pointer; transition:.2s;
+  }
+  .btn.wa{background:var(--wa-green); color:#fff; width:100%;}
+  .btn.wa:hover{background:#1ebe5b; transform:translateY(-2px);}
+  .btn.wa svg{width:18px;height:18px;fill:#fff;}
+
+  /* FORM */
+  .form-wrap{
+    background:#fff; border-radius:20px; padding:34px;
+    box-shadow:0 4px 24px rgba(0,0,0,.06); border:1px solid #eef0f2;
+    max-width:620px; margin:0 auto;
+  }
+  .field{margin-bottom:18px;}
+  .field label{display:block; font-weight:600; font-size:14px; margin-bottom:8px;}
+  .field input,.field select,.field textarea{
+    width:100%; padding:13px 15px; border:1.5px solid #dfe3e8; border-radius:12px;
+    font-family:inherit; font-size:15px; background:#fafbfc; transition:.2s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:none; border-color:var(--wa-green); background:#fff;
+    box-shadow:0 0 0 4px rgba(37,211,102,.13);
+  }
+  .field textarea{resize:vertical; min-height:110px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+  .chip{
+    background:#e8f8ef; color:#0b7a44; border:none; padding:8px 15px;
+    border-radius:999px; font-size:13px; cursor:pointer; font-family:inherit;
+    font-weight:500; transition:.2s;
+  }
+  .chip:hover{background:var(--wa-green); color:#fff;}
+
+  /* FAQ */
+  .faq-list{max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:12px;}
+  details{
+    background:#fff; border-radius:14px; padding:18px 22px;
+    border:1px solid #eef0f2; box-shadow:0 2px 10px rgba(0,0,0,.04);
+  }
+  details summary{
+    cursor:pointer; font-weight:600; list-style:none;
+    display:flex; justify-content:space-between; align-items:center; gap:16px;
+  }
+  details summary::-webkit-details-marker{display:none;}
+  details summary::after{content:"+"; font-size:22px; color:var(--wa-teal); font-weight:400; transition:.2s;}
+  details[open] summary::after{content:"−";}
+  details p{margin-top:12px; color:var(--muted); font-size:15px;}
+
+  /* FOOTER */
+  footer{background:var(--wa-dark); color:#cfe8e3; text-align:center; padding:32px 20px; font-size:14px;}
+  footer a{color:#7CFFB2; text-decoration:none;}
+
+  /* FLOATING BUTTON */
+  .floating{
+    position:fixed; bottom:22px; right:22px; z-index:100;
+    width:62px; height:62px; border-radius:50%;
+    background:var(--wa-green); display:grid; place-items:center;
+    box-shadow:0 8px 26px rgba(37,211,102,.55); text-decoration:none;
+    animation:float 2.6s ease-in-out infinite;
+  }
+  .floating:hover{background:#1ebe5b;}
+  .floating svg{width:31px; height:31px; fill:#fff;}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+
+  @media(max-width:600px){
+    section{padding:48px 16px;}
+    .hero{padding:56px 18px 70px;}
+    .form-wrap{padding:24px 18px;}
+    .floating{width:56px;height:56px; bottom:16px; right:16px;}
+    .floating svg{width:27px;height:27px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">
+      <div class="icon">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </div>
+      <span>CS Center</span>
+    </div>
+    <span class="badge-online"><span class="dot-live"></span> Online Sekarang</span>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="badge">💬 Balas cepat via WhatsApp</span>
+  <h1>Ada Pertanyaan?<br>Chat Customer Service Kami</h1>
+  <p>Tim kami siap membantu kamu setiap hari. Pilih CS di bawah atau kirim pesan langsung lewat WhatsApp.</p>
+  <a class="btn-hero" id="heroBtn" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg>
+    Chat Sekarang
+  </a>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-title">
+      <h2>Pilih Tim CS</h2>
+      <p>Klik salah satu untuk langsung terhubung ke WhatsApp</p>
+    </div>
+    <div class="agents" id="agents"></div>
+  </div>
+</section>
+
+<section style="background:#fff;">
+  <div class="container">
+    <div class="section-title">
+      <h2>Kirim Pesan</h2>
+      <p>Isi form di bawah, pesanmu akan otomatis terkirim ke WhatsApp</p>
+    </div>
+    <form class="form-wrap" id="waForm">
+      <div class="field">
+        <label for="agentSelect">Pilih CS</label>
+        <select id="agentSelect" required></select>
+      </div>
+      <div class="field">
+        <label for="name">Nama Kamu</label>
+        <input id="name" type="text" placeholder="Contoh: Andi" required />
+      </div>
+      <div class="field">
+        <label for="message">Pesan</label>
+        <textarea id="message" placeholder="Tulis pertanyaan atau kendalamu di sini..." required></textarea>
+        <div class="chips">
+          <button type="button" class="chip">Info produk</button>
+          <button type="button" class="chip">Cek pesanan</button>
+          <button type="button" class="chip">Komplain</button>
+          <button type="button" class="chip">Pembayaran</button>
+        </div>
+      </div>
+      <button type="submit" class="btn wa" style="font-size:16px; padding:15px;">
+        <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg>
+        Kirim via WhatsApp
+      </button>
+    </form>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-title">
+      <h2>Pertanyaan Umum</h2>
+      <p>Jawaban singkat untuk hal yang sering ditanyakan</p>
+    </div>
+    <div class="faq-list">
+      <details>
+        <summary>Jam operasional CS?</summary>
+        <p>Senin–Sabtu pukul 08.00–21.00 WIB. Di luar jam tersebut, pesan akan dibalas keesokan harinya.</p>
+      </details>
+      <details>
+        <summary>Berapa lama respon CS?</summary>
+        <p>Rata-rata kurang dari 5 menit pada jam kerja. Jika antrian ramai, mohon menunggu maksimal 15 menit.</p>
+      </details>
+      <details>
+        <summary>Apakah bisa konsultasi lewat WhatsApp?</summary>
+        <p>Tentu. Semua konsultasi, pemesanan, dan komplain bisa dilakukan langsung via WhatsApp ke CS yang kamu pilih.</p>
+      </details>
+      <details>
+        <summary>Bagaimana cara komplain?</summary>
+        <p>Pilih CS bagian "Komplain" lalu jelaskan kendalanya. Sertakan nomor pesanan dan foto jika memungkinkan.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 CS Center. Dibuat dengan ❤️ untuk pelanggan.</p>
+  <p style="margin-top:8px;">Butuh bantuan cepat? <a href="#" id="footerWa" target="_blank" rel="noopener">Chat WhatsApp</a></p>
+</footer>
+
+<a class="floating" id="floatBtn" href="#" target="_blank" rel="noopener" aria-label="Chat WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<script>
+  /* ============ EDIT DI SINI ============ */
+  // Ganti nomor sesuai kebutuhan. Format: 62 (kode negara) tanpa + dan tanpa spasi.
+  const agents = [
+    { name: "Rina",  role: "CS Umum",       phone: "6281234567890", initial: "R", online: true  },
+    { name: "Budi",  role: "Dukungan Teknis", phone: "6281234567891", initial: "B", online: true  },
+    { name: "Sari",  role: "Pembayaran",    phone: "6281234567892", initial: "S", online: false }
+  ];
+  /* ===================================== */
+
+  const waLink = (phone, text) =>
+    `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+
+  // Render kartu CS
+  const grid = document.getElementById('agents');
+  agents.forEach(a => {
+    const card = document.createElement('div');
+    card.className = 'agent-card';
+    card.innerHTML = `
+      <div class="avatar">${a.initial}
+        <span class="status ${a.online ? 'online' : 'offline'}"></span>
+      </div>
+      <h3>${a.name}</h3>
+      <p class="role">${a.role} · ${a.online ? 'Online' : 'Offline'}</p>
+      <a class="btn wa" target="_blank" rel="noopener"
+         href="${waLink(a.phone, `Halo ${a.name}, saya ingin bertanya.`)}">
+        <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg>
+        Chat Sekarang
+      </a>`;
+    grid.appendChild(card);
+  });
+
+  // Isi dropdown form
+  const sel = document.getElementById('agentSelect');
+  agents.forEach((a, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${a.name} — ${a.role} ${a.online ? '(Online)' : '(Offline)'}`;
+    sel.appendChild(opt);
+  });
+
+  // Submit form
+  document.getElementById('waForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const agent = agents[sel.value];
+    const name = document.getElementById('name').value.trim();
+    const msg = document.getElementById('message').value.trim();
+    if (!name || !msg) { alert('Isi nama dan pesan dulu ya.'); return; }
+    const text = `Halo ${agent.name}, saya ${name}.\n\n${msg}`;
+    window.open(waLink(agent.phone, text), '_blank');
+  });
+
+  // Tombol cepat (chip) mengisi textarea
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const ta = document.getElementById('message');
+      const map = {
+        'Info produk': 'Saya ingin tahu informasi produk yang tersedia.',
+        'Cek pesanan': 'Saya ingin mengecek status pesanan saya.',
+        'Komplain': 'Saya ingin menyampaikan komplain.',
+        'Pembayaran': 'Saya punya pertanyaan soal pembayaran.'
+      };
+      ta.value = map[chip.textContent] || chip.textContent;
+      ta.focus();
+    });
+  });
+
+  // Tombol hero, floating, footer -> CS pertama (online)
+  const primary = agents.find(a => a.online) || agents[0];
+  const primaryLink = waLink(primary.phone, `Halo ${primary.name}, saya ingin bertanya.`);
+  ['heroBtn', 'floatBtn', 'footerWa'].forEach(id => {
+    document.getElementById(id).href = primaryLink;
+  });
+</script>
+</body>
+</html>
